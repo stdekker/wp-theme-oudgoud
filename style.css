@@ -4,7 +4,7 @@ Theme URI: https://www.janvanhoof.nl/
 Description: Modern block theme for Scouting Jan van Hoof Groep in Gouda.
 Author: Stijn Dekker
 Author URI: https://stijndekker.nl/
-Version: 2.0.9
+Version: 2.0.11
 License: GNU General Public License v3.0
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain: oudgoud
@@ -282,8 +282,32 @@ header.wp-block-template-part.is-scroll-hidden {
 	}
 }
 
+/* Content in a wide group fills the group unless the group sets its own content width. */
+.wp-block-group.alignwide.is-layout-constrained {
+	--wp--style--global--content-size: var(--wp--style--global--wide-size);
+}
+
 .entry-content > * + * {
 	margin-block-start: 1.35em;
+}
+
+/*
+ * Keep floated blocks on the edge of the text column when their constrained
+ * container is wider, on the front end and in the editor canvas. The doubled
+ * class outranks core's later-loaded `.is-layout-constrained > .alignright`.
+ */
+.is-layout-constrained.is-layout-constrained > .alignright {
+	margin-inline-end: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2));
+}
+
+.is-layout-constrained.is-layout-constrained > .alignleft {
+	margin-inline-start: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2));
+}
+
+/* Content starts directly below the page title, also next to a leading float. */
+.wp-block-post-content.entry-content > :first-child,
+.wp-block-post-content.entry-content > :is(.alignleft, .alignright):first-child + * {
+	margin-block-start: 0;
 }
 
 .entry-content :where(h2, h3, h4) {

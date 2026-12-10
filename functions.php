@@ -16,8 +16,7 @@ if ( ! isset( $content_width ) ) {
  * Register theme features shared by the front end and block editors.
  */
 function haven_setup() {
-	$editor_stylesheet    = haven_get_theme_asset( 'style.css' );
-	$landing_editor_style = haven_get_theme_asset( 'css/editor-landing-page.css' );
+	$editor_stylesheet = haven_get_theme_asset( 'style.css' );
 
 	load_theme_textdomain( 'oudgoud', get_template_directory() . '/languages' );
 
@@ -30,10 +29,7 @@ function haven_setup() {
 	remove_theme_support( 'core-block-patterns' );
 
 	add_editor_style(
-		array(
-			add_query_arg( 'ver', $editor_stylesheet['version'], $editor_stylesheet['uri'] ),
-			add_query_arg( 'ver', $landing_editor_style['version'], $landing_editor_style['uri'] ),
-		)
+		add_query_arg( 'ver', $editor_stylesheet['version'], $editor_stylesheet['uri'] )
 	);
 
 	add_image_size( 'featured-short', 360, 240, true );
@@ -358,6 +354,30 @@ function haven_enqueue_block_editor_assets() {
 	);
 }
 add_action( 'enqueue_block_editor_assets', 'haven_enqueue_block_editor_assets' );
+
+/**
+ * Load editor-only canvas styles that target the landing-page body class.
+ *
+ * These are not registered with add_editor_style(): when legacy blocks force
+ * a non-iframed editor, editor styles are prefixed with .editor-styles-wrapper
+ * and a body-class selector can no longer match. Block assets are loaded
+ * unprefixed into the iframe, or into the admin document without one.
+ */
+function haven_enqueue_editor_canvas_assets() {
+	if ( ! is_admin() ) {
+		return;
+	}
+
+	$landing_editor_style = haven_get_theme_asset( 'css/editor-landing-page.css' );
+
+	wp_enqueue_style(
+		'oudgoud-editor-landing-page',
+		$landing_editor_style['uri'],
+		array(),
+		$landing_editor_style['version']
+	);
+}
+add_action( 'enqueue_block_assets', 'haven_enqueue_editor_canvas_assets' );
 
 /**
  * Allow only locally registered Oudgoud block patterns.
