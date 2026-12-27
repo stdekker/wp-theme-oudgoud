@@ -16,8 +16,6 @@ if ( ! isset( $content_width ) ) {
  * Register theme features shared by the front end and block editors.
  */
 function haven_setup() {
-	$editor_stylesheet = haven_get_theme_asset( 'style.css' );
-
 	load_theme_textdomain( 'oudgoud', get_template_directory() . '/languages' );
 
 	add_theme_support( 'align-wide' );
@@ -28,9 +26,12 @@ function haven_setup() {
 	add_theme_support( 'wp-block-styles' );
 	remove_theme_support( 'core-block-patterns' );
 
-	add_editor_style(
-		add_query_arg( 'ver', $editor_stylesheet['version'], $editor_stylesheet['uri'] )
-	);
+	/*
+	 * A theme-relative path is read from disk and inlined into the editor
+	 * settings. A URL would be fetched over HTTP, which fails behind the
+	 * staging basic-auth guard and inlines the 401 page instead.
+	 */
+	add_editor_style( 'style.css' );
 
 	add_image_size( 'featured-short', 360, 240, true );
 }
