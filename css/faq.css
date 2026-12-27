@@ -1,0 +1,58 @@
+.oudgoud-faq > .wp-block-accordion-item {
+	--faq-icon-size: 2rem;
+	--faq-gap: var(--wp--preset--spacing--30);
+	margin-block: 0;
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-heading {
+	margin-block: 0;
+	font: 700 var(--wp--preset--font-size--medium)/1.5 var(--wp--preset--font-family--system);
+	color: var(--wp--preset--color--brown);
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-heading > button {
+	align-items: flex-start;
+	gap: var(--faq-gap);
+	min-height: 2.75rem;
+	padding: 0.625rem 0;
+	background: none;
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-heading > button:hover {
+	color: var(--wp--preset--color--brand-dark);
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-heading .wp-block-accordion-heading__toggle-icon {
+	flex: 0 0 var(--faq-icon-size);
+	height: 1.5rem;
+	font-size: 0;
+	transition: none;
+	transform: none;
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-heading .wp-block-accordion-heading__toggle-icon::before {
+	content: "+";
+	font-size: var(--faq-icon-size);
+	line-height: 1;
+}
+
+.oudgoud-faq > .wp-block-accordion-item.is-open > .wp-block-accordion-heading .wp-block-accordion-heading__toggle-icon::before {
+	content: "−";
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-panel {
+	margin-block-start: 0;
+	padding-block-end: var(--wp--preset--spacing--20);
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .has-icon-left + .wp-block-accordion-panel {
+	padding-inline-start: calc(var(--faq-icon-size) + var(--faq-gap));
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-panel > :first-child {
+	margin-block-start: 0;
+}
+
+.oudgoud-faq > .wp-block-accordion-item > .wp-block-accordion-panel > :last-child {
+	margin-block-end: 0;
+}

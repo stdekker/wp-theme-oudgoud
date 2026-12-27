@@ -160,6 +160,32 @@ function haven_register_block_styles() {
 add_action( 'init', 'haven_register_block_styles' );
 
 /**
+ * Offer an FAQ in the inserter with WordPress's built-in question and answer controls.
+ */
+function haven_register_faq_variation( array $variations, WP_Block_Type $block_type ): array {
+	if ( 'core/accordion' !== $block_type->name ) {
+		return $variations;
+	}
+
+	$variations[] = array(
+		'name'        => 'oudgoud/faq',
+		'title'       => __( 'FAQ', 'oudgoud' ),
+		'description' => __( 'Veelgestelde vragen met uitklapbare antwoorden.', 'oudgoud' ),
+		'keywords'    => array( __( 'veelgestelde vragen', 'oudgoud' ), __( 'antwoord', 'oudgoud' ) ),
+		'icon'        => 'editor-help',
+		'attributes'  => array(
+			'className'    => 'oudgoud-faq',
+			'iconPosition' => 'left',
+		),
+		'isActive'    => array( 'className' ),
+		'scope'       => array( 'inserter' ),
+	);
+
+	return $variations;
+}
+add_filter( 'get_block_type_variations', 'haven_register_faq_variation', 10, 2 );
+
+/**
  * Load component styles only when their owning blocks are rendered.
  */
 function haven_register_block_stylesheets() {
@@ -171,6 +197,10 @@ function haven_register_block_stylesheets() {
 		'core/archives'   => array(
 			'handle' => 'oudgoud-news-date-selector',
 			'file'   => 'css/news-date-selector.css',
+		),
+		'core/accordion'  => array(
+			'handle' => 'oudgoud-faq',
+			'file'   => 'css/faq.css',
 		),
 		'core/query'      => array(
 			'handle' => 'oudgoud-news-query',
