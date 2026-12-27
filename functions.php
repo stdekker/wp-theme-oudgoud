@@ -381,6 +381,8 @@ function haven_enqueue_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'haven_enqueue_assets' );
 
+require_once __DIR__ . '/form-dialogs.php';
+
 /**
  * Load block-editor features required by the current editing context.
  */

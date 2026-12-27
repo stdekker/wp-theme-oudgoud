@@ -47,6 +47,28 @@ geometry measurement. Header hover styles are enabled only after non-touch
 pointer input, preventing a cursor retained over a contact action from painting
 its hover state during a page reload.
 
+## Contact Form 7 dialogs
+
+Select text or a Button block and click **Link**. Search for `formulier` or
+the form title. Choose **Formulier: Lid worden (dialoogvenster)** or the
+corresponding result for another published form. Leave **Open in new tab**
+off. Preview the page to try the dialog. Escape or **Sluiten** closes it.
+
+The link stores the form's Contact Form 7 hash, so renaming it keeps the
+link working. If you replace the form, select the new one in the link picker.
+
+### Multi-step forms
+
+In the Contact Form 7 form template, wrap the steps in one `.cf7-steps` div.
+Give each direct child div the class `cf7-step`, a short `data-step-title`
+for navigation and an `h2` for the section heading. Put a single
+`[submit "Verzenden"]` on its own line after the steps or inside the last step.
+
+With two or more steps, the progress bar shows the current position. Visitors
+can skip ahead or go back without losing entries. A red exclamation mark
+identifies steps with errors. Only the final step submits the form.
+Without JavaScript, the embedded form displays all sections together.
+
 ## Block widths
 
 Choose **None** for the standard text column (1100px maximum). For an image
