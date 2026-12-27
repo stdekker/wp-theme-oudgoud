@@ -186,6 +186,24 @@ function haven_register_faq_variation( array $variations, WP_Block_Type $block_t
 add_filter( 'get_block_type_variations', 'haven_register_faq_variation', 10, 2 );
 
 /**
+ * Register the callout and its editor controls.
+ */
+function haven_register_callout_block() {
+	$editor = haven_get_theme_asset( 'js/callout.js' );
+
+	wp_register_script(
+		'oudgoud-callout-editor',
+		$editor['uri'],
+		array( 'wp-blocks', 'wp-block-editor', 'wp-components', 'wp-element', 'wp-i18n' ),
+		$editor['version'],
+		true
+	);
+
+	register_block_type( __DIR__ . '/blocks/callout' );
+}
+add_action( 'init', 'haven_register_callout_block' );
+
+/**
  * Load component styles only when their owning blocks are rendered.
  */
 function haven_register_block_stylesheets() {
@@ -217,6 +235,10 @@ function haven_register_block_stylesheets() {
 		'core/comments'   => array(
 			'handle' => 'oudgoud-comments',
 			'file'   => 'css/comments.css',
+		),
+		'oudgoud/callout' => array(
+			'handle' => 'oudgoud-callout',
+			'file'   => 'css/callout.css',
 		),
 		'osm-map/map'     => array(
 			'handle' => 'oudgoud-osm-map',

@@ -1,0 +1,23 @@
+{
+	"apiVersion": 3,
+	"name": "oudgoud/callout",
+	"title": "Uitgelichte tekst",
+	"description": "Geef een melding, tip of waarschuwing extra aandacht met een emoji en een lichte achtergrond.",
+	"category": "text",
+	"icon": "megaphone",
+	"keywords": [ "callout", "melding", "waarschuwing", "alert", "tip", "informatie" ],
+	"textdomain": "oudgoud",
+	"attributes": {
+		"emoji": { "type": "string", "default": "💡" }
+	},
+	"styles": [
+		{ "name": "white", "label": "Wit", "isDefault": true },
+		{ "name": "yellow", "label": "Heldergeel" },
+		{ "name": "blue", "label": "Lichtblauw" },
+		{ "name": "green", "label": "Lichtgroen" },
+		{ "name": "orange", "label": "Lichtoranje" },
+		{ "name": "red", "label": "Lichtrood" }
+	],
+	"supports": { "html": false },
+	"editorScript": "oudgoud-callout-editor"
+}

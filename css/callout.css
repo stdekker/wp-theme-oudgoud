@@ -1,0 +1,74 @@
+.wp-block-oudgoud-callout {
+	display: grid;
+	grid-template-columns: 2.25rem minmax(0, 1fr);
+	align-items: start;
+	gap: var(--wp--preset--spacing--20);
+	padding: var(--wp--preset--spacing--30);
+	border-radius: var(--oudgoud-radius);
+	background: var(--wp--preset--color--white);
+	box-shadow: -4px 4px 0 #ebe2d8;
+	color: var(--wp--preset--color--brown);
+	overflow-wrap: anywhere;
+}
+
+@media (min-width: 782px) {
+	.entry-content > .wp-block-oudgoud-callout,
+	.block-editor-block-list__layout.is-root-container > .wp-block-oudgoud-callout {
+		max-width: min(calc(100% - 2rem), calc(var(--wp--style--global--content-size) + 4rem));
+	}
+}
+
+.wp-block-oudgoud-callout.is-style-yellow {
+	background: #ffea54;
+}
+
+.wp-block-oudgoud-callout.is-style-blue {
+	background: #deeffb;
+}
+
+.wp-block-oudgoud-callout.is-style-green {
+	background: #ddf3e2;
+}
+
+.wp-block-oudgoud-callout.is-style-orange {
+	background: #ffe4c2;
+}
+
+.wp-block-oudgoud-callout.is-style-red {
+	background: #ffdfdf;
+}
+
+.wp-block-oudgoud-callout .callout__emoji,
+.wp-block-oudgoud-callout .callout__emoji button {
+	font-size: 1.65rem;
+	line-height: 2.25rem;
+	text-align: center;
+}
+
+.wp-block-oudgoud-callout .callout__emoji button {
+	padding: 0;
+	background: transparent;
+}
+
+.wp-block-oudgoud-callout .callout__emoji button:hover {
+	background: rgb(68 34 0 / 8%);
+}
+
+.components-dropdown-menu__menu.oudgoud-emoji-picker {
+	display: grid;
+	grid-template-columns: repeat(6, 2.25rem);
+}
+
+.oudgoud-emoji-picker .components-dropdown-menu__menu-item {
+	justify-content: center;
+	height: 2.25rem;
+	font-size: 1.25rem;
+}
+
+.callout__content > :first-child {
+	margin-block-start: 0;
+}
+
+.callout__content > :last-child {
+	margin-block-end: 0;
+}
