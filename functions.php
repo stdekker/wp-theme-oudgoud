@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! isset( $content_width ) ) {
-	$content_width = 720;
+	$content_width = 1100;
 }
 
 /**
@@ -36,6 +36,24 @@ function haven_setup() {
 	add_image_size( 'featured-short', 360, 240, true );
 }
 add_action( 'after_setup_theme', 'haven_setup' );
+
+/**
+ * Keep text in the reading column unless the author chooses full width.
+ */
+function haven_text_block_alignments( $args ) {
+	if ( 'text' !== ( $args['category'] ?? '' ) || empty( $args['supports']['align'] ) ) {
+		return $args;
+	}
+
+	$alignments = $args['supports']['align'];
+	if ( true === $alignments ) {
+		$alignments = array( 'left', 'center', 'right', 'wide', 'full' );
+	}
+
+	$args['supports']['align'] = array_values( array_diff( $alignments, array( 'wide' ) ) );
+	return $args;
+}
+add_filter( 'register_block_type_args', 'haven_text_block_alignments' );
 
 /**
  * Resolve a theme asset's path, URI, and cache version.
@@ -240,10 +258,6 @@ function haven_register_block_stylesheets() {
 		'oudgoud/callout' => array(
 			'handle' => 'oudgoud-callout',
 			'file'   => 'css/callout.css',
-		),
-		'osm-map/map'     => array(
-			'handle' => 'oudgoud-osm-map',
-			'file'   => 'css/osm-map.css',
 		),
 	);
 

@@ -47,6 +47,18 @@ geometry measurement. Header hover styles are enabled only after non-touch
 pointer input, preventing a cursor retained over a contact action from painting
 its hover state during a page reload.
 
+## Block widths
+
+Choose **None** for the standard text column (1100px maximum). For an image
+that extends up to 64px on either side, choose **Wide width** (1228px maximum).
+Text blocks omit this option. **Full width** reaches the edges of the canvas.
+On smaller screens, normal and wide blocks keep 16px on either side.
+Left- and right-aligned images allow text to wrap. A callout starts below them.
+
+Keep the editor toolbar labels and public layout in sync through
+`settings.layout` in `theme.json`. Check both at the same canvas width,
+allowing for the editor sidebar.
+
 ## Releases and checks
 
 Production asset URLs use the `Version` value in `style.css`. Increase it for

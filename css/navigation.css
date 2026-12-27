@@ -85,7 +85,7 @@
 }
 
 .header-search__form .wp-block-search__inside-wrapper {
-	width: min(100%, var(--wp--style--global--content-size));
+	width: min(100%, 720px);
 	margin-inline: auto;
 }
 

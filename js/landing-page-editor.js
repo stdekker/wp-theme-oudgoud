@@ -31,7 +31,6 @@
 					{
 						className: 'landing-introduction__content',
 						layout: {
-							contentSize: '1100px',
 							type: 'constrained',
 						},
 					},

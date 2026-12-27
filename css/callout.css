@@ -1,4 +1,5 @@
 .wp-block-oudgoud-callout {
+	clear: both;
 	display: grid;
 	grid-template-columns: 2.25rem minmax(0, 1fr);
 	align-items: start;
@@ -9,13 +10,6 @@
 	box-shadow: -4px 4px 0 #ebe2d8;
 	color: var(--wp--preset--color--brown);
 	overflow-wrap: anywhere;
-}
-
-@media (min-width: 782px) {
-	.entry-content > .wp-block-oudgoud-callout,
-	.block-editor-block-list__layout.is-root-container > .wp-block-oudgoud-callout {
-		max-width: min(calc(100% - 2rem), calc(var(--wp--style--global--content-size) + 4rem));
-	}
 }
 
 .wp-block-oudgoud-callout.is-style-yellow {

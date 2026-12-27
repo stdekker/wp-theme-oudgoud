@@ -4,27 +4,19 @@
 	padding-block-start: 0;
 }
 
-.landing-page__content > .landing-introduction:first-child {
-	width: 100cqi;
-	max-width: none;
+.landing-page__content > .landing-introduction:first-child,
+.is-oudgoud-landing-page .landing-introduction {
 	min-height: clamp(24rem, 47.619vw, 42rem) !important;
 	margin-block-start: 0;
-	margin-inline: calc(50% - 50cqi);
 	border-radius: 0;
 }
 
-.is-oudgoud-landing-page .landing-introduction {
-	min-height: 42rem !important;
-}
-
-.landing-introduction.is-style-small-panorama {
+.wp-block-cover.landing-introduction.is-style-small-panorama {
 	min-height: 32.5rem !important;
 }
 
 .landing-introduction__content {
-	--wp--style--global--content-size: var(--wp--style--global--wide-size) !important;
-
-	width: min(calc(100% - 2rem), var(--wp--style--global--wide-size));
+	width: min(calc(100% - 2rem), var(--wp--style--global--content-size));
 	margin-inline: auto;
 	color: var(--wp--preset--color--white);
 	text-align: center;
@@ -33,7 +25,7 @@
 
 .landing-introduction__content > :not(.landing-introduction__byline) {
 	width: 100%;
-	max-width: var(--wp--style--global--wide-size) !important;
+	max-width: var(--wp--style--global--content-size) !important;
 }
 
 .landing-introduction :where(.wp-block-cover__inner-container, .landing-introduction__content) > :last-child {
