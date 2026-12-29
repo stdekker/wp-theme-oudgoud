@@ -66,23 +66,13 @@ add_filter( 'register_block_type_args', 'haven_text_block_alignments' );
  * @return array Asset path, URI, and version.
  */
 function haven_get_theme_asset( $relative_path ) {
-	static $theme_version = null;
+	static $theme_version;
+	$theme_version ??= (string) wp_get_theme()->get( 'Version' );
 
-	$relative_path = ltrim( $relative_path, '/' );
-	$path          = get_theme_file_path( $relative_path );
-
-	if ( null === $theme_version ) {
-		$theme_version = (string) wp_get_theme()->get( 'Version' );
-	}
-
+	$path    = get_theme_file_path( $relative_path );
 	$version = $theme_version;
-
-	if ( in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) && file_exists( $path ) ) {
-		$modified_time = filemtime( $path );
-
-		if ( false !== $modified_time ) {
-			$version = (string) $modified_time;
-		}
+	if ( in_array( wp_get_environment_type(), array( 'local', 'development' ), true ) && is_file( $path ) ) {
+		$version = (string) ( filemtime( $path ) ?: $theme_version );
 	}
 
 	return array(
@@ -90,6 +80,17 @@ function haven_get_theme_asset( $relative_path ) {
 		'uri'     => get_theme_file_uri( $relative_path ),
 		'version' => $version,
 	);
+}
+
+/** Theme script handles follow their filenames. */
+function haven_enqueue_script( string $name, array $dependencies = array() ): void {
+	$asset = haven_get_theme_asset( "js/$name.js" );
+	wp_enqueue_script( "oudgoud-$name", $asset['uri'], $dependencies, $asset['version'], true );
+}
+
+function haven_enqueue_style( string $name ): void {
+	$asset = haven_get_theme_asset( "css/$name.css" );
+	wp_enqueue_style( "oudgoud-$name", $asset['uri'], array(), $asset['version'] );
 }
 
 /**
@@ -101,31 +102,19 @@ function haven_output_fallback_site_icons() {
 	}
 
 	$icons = array(
-		array(
-			'rel'   => 'icon',
-			'file'  => 'images/favicon-32.png',
-			'sizes' => '32x32',
-		),
-		array(
-			'rel'   => 'icon',
-			'file'  => 'images/favicon-192.png',
-			'sizes' => '192x192',
-		),
-		array(
-			'rel'   => 'apple-touch-icon',
-			'file'  => 'images/apple-touch-icon.png',
-			'sizes' => '180x180',
-		),
+		'favicon-32'       => '32x32',
+		'favicon-192'      => '192x192',
+		'apple-touch-icon' => '180x180',
 	);
 
-	foreach ( $icons as $icon ) {
-		$asset = haven_get_theme_asset( $icon['file'] );
+	foreach ( $icons as $name => $sizes ) {
+		$asset = haven_get_theme_asset( "images/$name.png" );
 
 		printf(
 			'<link rel="%1$s" href="%2$s" sizes="%3$s" type="image/png">' . "\n",
-			esc_attr( $icon['rel'] ),
+			'apple-touch-icon' === $name ? 'apple-touch-icon' : 'icon',
 			esc_url( add_query_arg( 'ver', $asset['version'], $asset['uri'] ) ),
-			esc_attr( $icon['sizes'] )
+			esc_attr( $sizes )
 		);
 	}
 }
@@ -153,28 +142,20 @@ add_action( 'wp_head', 'haven_preload_primary_fonts', 1 );
  * Register Oudgoud block styles.
  */
 function haven_register_block_styles() {
-	$block_styles = array(
-		'small-panorama' => array(
-			'blocks' => array( 'core/cover' ),
-			'label'  => __( 'Klein panorama', 'oudgoud' ),
-		),
-		'mobile-scroll'  => array(
-			'blocks' => array( 'core/query' ),
-			'label'  => __( 'Mobiel scrollen', 'oudgoud' ),
-		),
+	register_block_style(
+		'core/cover',
+		array(
+			'name'  => 'small-panorama',
+			'label' => __( 'Klein panorama', 'oudgoud' ),
+		)
 	);
-
-	foreach ( $block_styles as $style_name => $block_style ) {
-		foreach ( $block_style['blocks'] as $block_name ) {
-			register_block_style(
-				$block_name,
-				array(
-					'name'  => $style_name,
-					'label' => $block_style['label'],
-				)
-			);
-		}
-	}
+	register_block_style(
+		'core/query',
+		array(
+			'name'  => 'mobile-scroll',
+			'label' => __( 'Mobiel scrollen', 'oudgoud' ),
+		)
+	);
 }
 add_action( 'init', 'haven_register_block_styles' );
 
@@ -226,54 +207,27 @@ add_action( 'init', 'haven_register_callout_block' );
  * Load component styles only when their owning blocks are rendered.
  */
 function haven_register_block_stylesheets() {
-	$block_stylesheets = array(
-		'core/navigation' => array(
-			'handle' => 'oudgoud-navigation',
-			'file'   => 'css/navigation.css',
-		),
-		'core/archives'   => array(
-			'handle' => 'oudgoud-news-date-selector',
-			'file'   => 'css/news-date-selector.css',
-		),
-		'core/accordion'  => array(
-			'handle' => 'oudgoud-faq',
-			'file'   => 'css/faq.css',
-		),
-		'core/query'      => array(
-			'handle' => 'oudgoud-news-query',
-			'file'   => 'css/news-query.css',
-		),
-		'core/columns'    => array(
-			'handle' => 'oudgoud-horizontal-tiles',
-			'file'   => 'css/horizontal-tiles.css',
-		),
-		'core/cover'      => array(
-			'handle' => 'oudgoud-landing-cover',
-			'file'   => 'css/landing-cover.css',
-		),
-		'core/comments'   => array(
-			'handle' => 'oudgoud-comments',
-			'file'   => 'css/comments.css',
-		),
-		'oudgoud/callout' => array(
-			'handle' => 'oudgoud-callout',
-			'file'   => 'css/callout.css',
-		),
+	$stylesheets = array(
+		'core/navigation' => 'navigation',
+		'core/archives'   => 'news-date-selector',
+		'core/accordion'  => 'faq',
+		'core/query'      => 'news-query',
+		'core/columns'    => 'horizontal-tiles',
+		'core/cover'      => 'landing-cover',
+		'core/comments'   => 'comments',
+		'oudgoud/callout' => 'callout',
 	);
 
-	foreach ( $block_stylesheets as $block_name => $stylesheet ) {
-		$asset = haven_get_theme_asset( $stylesheet['file'] );
-		$args  = array(
-			'handle' => $stylesheet['handle'],
-			'src'    => $asset['uri'],
-			'deps'   => array(),
-			'ver'    => $asset['version'],
-			'path'   => $asset['path'],
-		);
-
+	foreach ( $stylesheets as $block_name => $name ) {
+		$asset = haven_get_theme_asset( "css/$name.css" );
 		wp_enqueue_block_style(
 			$block_name,
-			$args
+			array(
+				'handle' => "oudgoud-$name",
+				'src'    => $asset['uri'],
+				'ver'    => $asset['version'],
+				'path'   => $asset['path'],
+			)
 		);
 	}
 }
@@ -358,25 +312,11 @@ add_filter( 'render_block_core/archives', 'haven_label_news_date_selector', 10, 
  * Load the theme stylesheet on top of Global Styles.
  */
 function haven_enqueue_assets() {
-	$stylesheet        = haven_get_theme_asset( 'style.css' );
-	$header_navigation = haven_get_theme_asset( 'js/header-navigation.js' );
-
-	wp_enqueue_style(
-		'oudgoud-style',
-		$stylesheet['uri'],
-		array(),
-		$stylesheet['version']
-	);
-
+	$stylesheet = haven_get_theme_asset( 'style.css' );
+	wp_enqueue_style( 'oudgoud-style', $stylesheet['uri'], array(), $stylesheet['version'] );
 	wp_style_add_data( 'oudgoud-style', 'path', $stylesheet['path'] );
 
-	wp_enqueue_script(
-		'oudgoud-header-navigation',
-		$header_navigation['uri'],
-		array(),
-		$header_navigation['version'],
-		true
-	);
+	haven_enqueue_script( 'header-navigation' );
 	wp_script_add_data( 'oudgoud-header-navigation', 'strategy', 'defer' );
 }
 add_action( 'wp_enqueue_scripts', 'haven_enqueue_assets' );
@@ -387,40 +327,13 @@ require_once __DIR__ . '/form-dialogs.php';
  * Load block-editor features required by the current editing context.
  */
 function haven_enqueue_block_editor_assets() {
-	$news_cards = haven_get_theme_asset( 'js/news-cards-query-variation.js' );
-	$wide_image = haven_get_theme_asset( 'js/wide-image-compatibility.js' );
-
-	wp_enqueue_script(
-		'oudgoud-news-cards-query-variation',
-		$news_cards['uri'],
-		array( 'wp-blocks', 'wp-i18n' ),
-		$news_cards['version'],
-		true
-	);
-
-	wp_enqueue_script(
-		'oudgoud-wide-image-compatibility',
-		$wide_image['uri'],
-		array( 'wp-element', 'wp-hooks' ),
-		$wide_image['version'],
-		true
-	);
+	haven_enqueue_script( 'news-cards-query-variation', array( 'wp-blocks', 'wp-i18n' ) );
+	haven_enqueue_script( 'wide-image-compatibility', array( 'wp-element', 'wp-hooks' ) );
 
 	$screen = get_current_screen();
-
-	if ( ! $screen || 'post' !== $screen->base || 'page' !== $screen->post_type ) {
-		return;
+	if ( $screen && 'post' === $screen->base && 'page' === $screen->post_type ) {
+		haven_enqueue_script( 'landing-page-editor', array( 'wp-blocks', 'wp-data', 'wp-dom-ready', 'wp-hooks' ) );
 	}
-
-	$landing_page = haven_get_theme_asset( 'js/landing-page-editor.js' );
-
-	wp_enqueue_script(
-		'oudgoud-landing-page-editor',
-		$landing_page['uri'],
-		array( 'wp-blocks', 'wp-data', 'wp-dom-ready', 'wp-hooks' ),
-		$landing_page['version'],
-		true
-	);
 }
 add_action( 'enqueue_block_editor_assets', 'haven_enqueue_block_editor_assets' );
 
@@ -433,18 +346,9 @@ add_action( 'enqueue_block_editor_assets', 'haven_enqueue_block_editor_assets' )
  * unprefixed into the iframe, or into the admin document without one.
  */
 function haven_enqueue_editor_canvas_assets() {
-	if ( ! is_admin() ) {
-		return;
+	if ( is_admin() ) {
+		haven_enqueue_style( 'editor-landing-page' );
 	}
-
-	$landing_editor_style = haven_get_theme_asset( 'css/editor-landing-page.css' );
-
-	wp_enqueue_style(
-		'oudgoud-editor-landing-page',
-		$landing_editor_style['uri'],
-		array(),
-		$landing_editor_style['version']
-	);
 }
 add_action( 'enqueue_block_assets', 'haven_enqueue_editor_canvas_assets' );
 
@@ -458,10 +362,8 @@ function haven_restrict_block_patterns() {
 	$registry = WP_Block_Patterns_Registry::get_instance();
 
 	foreach ( $registry->get_all_registered() as $pattern ) {
-		$pattern_name = isset( $pattern['name'] ) ? $pattern['name'] : '';
-
-		if ( 0 !== strpos( $pattern_name, 'oudgoud/' ) ) {
-			unregister_block_pattern( $pattern_name );
+		if ( ! str_starts_with( $pattern['name'], 'oudgoud/' ) ) {
+			unregister_block_pattern( $pattern['name'] );
 		}
 	}
 }
@@ -490,9 +392,7 @@ function haven_restrict_editor_patterns( $settings ) {
 		$settings[ $setting_key ] = array_values(
 			array_filter(
 				$settings[ $setting_key ],
-				static function ( $pattern ) {
-					return isset( $pattern['name'] ) && 0 === strpos( $pattern['name'], 'oudgoud/' );
-				}
+				static fn( $pattern ) => str_starts_with( $pattern['name'] ?? '', 'oudgoud/' )
 			)
 		);
 	}

@@ -8,6 +8,42 @@
 	const { registerBlockVariation } = blocks;
 	const { __ } = i18n;
 
+	const cardMeta = [
+		'core/group',
+		{ className: 'news-card__meta', layout: { type: 'default' } },
+		[
+			[ 'core/post-date', { className: 'news-card__date', format: 'j F Y' } ],
+			[ 'core/post-terms', { className: 'news-card__categories', term: 'category' } ],
+		],
+	];
+
+	const cardBody = [
+		'core/group',
+		{ className: 'news-card__body', layout: { type: 'default' } },
+		[
+			[ 'core/post-title', { className: 'news-card__title', isLink: true, level: 3 } ],
+			cardMeta,
+		],
+	];
+
+	const card = [
+		'core/group',
+		{
+			className: 'news-card news-card--compact',
+			layout: { type: 'default' },
+			tagName: 'article',
+		},
+		[
+			[ 'core/post-featured-image', {
+				aspectRatio: '3/2',
+				className: 'news-card__image',
+				isLink: true,
+				sizeSlug: 'featured-short',
+			} ],
+			cardBody,
+		],
+	];
+
 	registerBlockVariation( 'core/query', {
 		name: NEWS_CARDS_VARIATION,
 		title: __( 'Nieuwskaarten', 'oudgoud' ),
@@ -42,88 +78,12 @@
 		},
 		allowedControls: [ 'postCount', 'taxQuery' ],
 		innerBlocks: [
-			[
-				'core/post-template',
-				{
-					layout: {
-						columnCount: 3,
-						type: 'grid',
-					},
-				},
-				[
-					[
-						'core/group',
-						{
-							className: 'news-card news-card--compact',
-							layout: { type: 'default' },
-							tagName: 'article',
-						},
-						[
-							[
-								'core/post-featured-image',
-								{
-									aspectRatio: '3/2',
-									className: 'news-card__image',
-									isLink: true,
-									sizeSlug: 'featured-short',
-								},
-							],
-							[
-								'core/group',
-								{
-									className: 'news-card__body',
-									layout: { type: 'default' },
-								},
-								[
-									[
-										'core/post-title',
-										{
-											className: 'news-card__title',
-											isLink: true,
-											level: 3,
-										},
-									],
-									[
-										'core/group',
-										{
-											className: 'news-card__meta',
-											layout: { type: 'default' },
-										},
-										[
-											[
-												'core/post-date',
-												{
-													className: 'news-card__date',
-													format: 'j F Y',
-												},
-											],
-											[
-												'core/post-terms',
-												{
-													className: 'news-card__categories',
-													term: 'category',
-												},
-											],
-										],
-									],
-								],
-							],
-						],
-					],
-				],
-			],
-			[
-				'core/query-no-results',
-				{},
-				[
-					[
-						'core/paragraph',
-						{
-							content: __( 'Er zijn momenteel geen nieuwsberichten.', 'oudgoud' ),
-						},
-					],
-				],
-			],
+			[ 'core/post-template', { layout: { columnCount: 3, type: 'grid' } }, [ card ] ],
+			[ 'core/query-no-results', {}, [
+				[ 'core/paragraph', {
+					content: __( 'Er zijn momenteel geen nieuwsberichten.', 'oudgoud' ),
+				} ],
+			] ],
 		],
 		isActive: [ 'namespace' ],
 		scope: [ 'inserter' ],

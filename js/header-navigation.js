@@ -18,29 +18,17 @@
 	 * input keeps the server-rendered resting state stable during page load.
 	 */
 	function enablePointerInteractionStyles() {
-		const root = document.documentElement;
+		const controller = new AbortController();
 		const markPointerInteraction = ( event ) => {
-			if ( ! event.isTrusted || event.pointerType === 'touch' ) {
-				return;
+			if ( event.isTrusted && event.pointerType !== 'touch' ) {
+				document.documentElement.classList.add( 'has-pointer-interaction' );
+				controller.abort();
 			}
-
-			root.classList.add( 'has-pointer-interaction' );
-			window.removeEventListener(
-				'pointermove',
-				markPointerInteraction
-			);
-			window.removeEventListener(
-				'pointerdown',
-				markPointerInteraction
-			);
 		};
 
-		window.addEventListener( 'pointermove', markPointerInteraction, {
-			passive: true,
-		} );
-		window.addEventListener( 'pointerdown', markPointerInteraction, {
-			passive: true,
-		} );
+		const options = { passive: true, signal: controller.signal };
+		window.addEventListener( 'pointermove', markPointerInteraction, options );
+		window.addEventListener( 'pointerdown', markPointerInteraction, options );
 	}
 
 	/**
@@ -59,26 +47,13 @@
 			element.id = mobileId;
 		} );
 
-		[ 'for', 'aria-controls', 'aria-describedby', 'aria-labelledby' ].forEach(
-			( attributeName ) => {
-				clone
-					.querySelectorAll( `[${ attributeName }]` )
-					.forEach( ( element ) => {
-						const references = element
-							.getAttribute( attributeName )
-							.split( /\s+/ )
-							.map(
-								( reference ) =>
-									idMap.get( reference ) || reference
-							);
-
-						element.setAttribute(
-							attributeName,
-							references.join( ' ' )
-						);
-					} );
+		for ( const attribute of [ 'for', 'aria-controls', 'aria-describedby', 'aria-labelledby' ] ) {
+			for ( const element of clone.querySelectorAll( `[${ attribute }]` ) ) {
+				const references = element.getAttribute( attribute ).split( /\s+/ );
+				const updated = references.map( ( id ) => idMap.get( id ) || id );
+				element.setAttribute( attribute, updated.join( ' ' ) );
 			}
-		);
+		}
 	}
 
 	/**
@@ -86,27 +61,15 @@
 	 *
 	 * @param {HTMLElement} desktopActions    Server-rendered desktop actions.
 	 * @param {HTMLElement} responsiveContent Native Navigation overlay content.
-	 * @return {HTMLElement} Mobile action group.
 	 */
 	function mountMobileHeaderActions( desktopActions, responsiveContent ) {
-		const existingActions = responsiveContent.querySelector(
-			'.header-actions--mobile'
-		);
-
-		if ( existingActions ) {
-			return existingActions;
-		}
-
 		headerActionsId += 1;
 
 		const mobileActions = desktopActions.cloneNode( true );
 
-		mobileActions.classList.remove( 'header-actions--desktop' );
-		mobileActions.classList.add( 'header-actions--mobile' );
+		mobileActions.classList.replace( 'header-actions--desktop', 'header-actions--mobile' );
 		renewCloneIds( mobileActions );
 		responsiveContent.append( mobileActions );
-
-		return mobileActions;
 	}
 
 	/**
@@ -120,31 +83,18 @@
 				'.wp-block-navigation-item.has-child > .wp-block-navigation-submenu__toggle'
 			)
 			.forEach( ( coreToggle ) => {
-				const nextElement = coreToggle.nextElementSibling;
-
-				if (
-					nextElement?.classList.contains( 'oudgoud-submenu-toggle' )
-				) {
-					return;
-				}
-
-				const submenu = nextElement;
-
-				if (
-					! submenu?.classList.contains(
-						'wp-block-navigation__submenu-container'
-					)
-				) {
+				const submenu = coreToggle.nextElementSibling;
+				if ( ! submenu?.classList.contains( 'wp-block-navigation__submenu-container' ) ) {
 					return;
 				}
 
 				const mobileToggle = coreToggle.cloneNode( true );
 
-				Array.from( mobileToggle.attributes ).forEach( ( attribute ) => {
-					if ( attribute.name.startsWith( 'data-wp-' ) ) {
-						mobileToggle.removeAttribute( attribute.name );
+				for ( const name of mobileToggle.getAttributeNames() ) {
+					if ( name.startsWith( 'data-wp-' ) ) {
+						mobileToggle.removeAttribute( name );
 					}
-				} );
+				}
 
 				if ( ! submenu.id ) {
 					submenuId += 1;
@@ -156,13 +106,8 @@
 				mobileToggle.setAttribute( 'aria-expanded', 'false' );
 				mobileToggle.setAttribute( 'type', 'button' );
 				mobileToggle.addEventListener( 'click', () => {
-					const isExpanded =
-						mobileToggle.getAttribute( 'aria-expanded' ) === 'true';
-
-					mobileToggle.setAttribute(
-						'aria-expanded',
-						String( ! isExpanded )
-					);
+					const expanded = mobileToggle.getAttribute( 'aria-expanded' ) === 'true';
+					mobileToggle.setAttribute( 'aria-expanded', String( ! expanded ) );
 				} );
 
 				coreToggle.after( mobileToggle );
@@ -181,7 +126,6 @@
 		let accumulatedDistance = 0;
 		let headerFrame = null;
 		let lastScrollY = Math.max( window.scrollY, 0 );
-		let scrollDirection = null;
 
 		const showHeader = () => {
 			header.classList.remove( 'is-scroll-hidden' );
@@ -189,7 +133,6 @@
 		const resetScrollTracking = () => {
 			accumulatedDistance = 0;
 			lastScrollY = Math.max( window.scrollY, 0 );
-			scrollDirection = null;
 		};
 		const revealForInteraction = () => {
 			showHeader();
@@ -212,9 +155,7 @@
 			lastScrollY = currentScrollY;
 
 			if ( currentScrollY <= header.offsetHeight || hasActiveInteraction() ) {
-				showHeader();
-				accumulatedDistance = 0;
-				scrollDirection = null;
+				revealForInteraction();
 				return;
 			}
 
@@ -222,38 +163,21 @@
 				return;
 			}
 
-			const nextDirection = scrollDelta > 0 ? 'down' : 'up';
-
-			if ( nextDirection !== scrollDirection ) {
+			// Count consecutive movement in one direction. Down is positive.
+			if ( Math.sign( scrollDelta ) !== Math.sign( accumulatedDistance ) ) {
 				accumulatedDistance = 0;
-				scrollDirection = nextDirection;
 			}
+			accumulatedDistance += scrollDelta;
 
-			accumulatedDistance += Math.abs( scrollDelta );
-
-			if (
-				nextDirection === 'down' &&
-				accumulatedDistance >= HEADER_HIDE_DISTANCE
-			) {
+			if ( accumulatedDistance >= HEADER_HIDE_DISTANCE ) {
 				header.classList.add( 'is-scroll-hidden' );
 				accumulatedDistance = 0;
-			} else if (
-				nextDirection === 'up' &&
-				accumulatedDistance >= HEADER_REVEAL_DISTANCE
-			) {
-				showHeader();
-				accumulatedDistance = 0;
+			} else if ( accumulatedDistance <= -HEADER_REVEAL_DISTANCE ) {
+				revealForInteraction();
 			}
 		};
 		const scheduleHeaderUpdate = () => {
-			if ( headerFrame === null ) {
-				headerFrame = window.requestAnimationFrame(
-					updateHeaderVisibility
-				);
-			}
-		};
-		const handleViewportResize = () => {
-			resetScrollTracking();
+			headerFrame ??= window.requestAnimationFrame( updateHeaderVisibility );
 		};
 
 		header.addEventListener( 'pointerenter', revealForInteraction );
@@ -269,9 +193,7 @@
 			},
 			true
 		);
-		window.addEventListener( 'resize', handleViewportResize, {
-			passive: true,
-		} );
+		window.addEventListener( 'resize', resetScrollTracking );
 		window.addEventListener( 'scroll', scheduleHeaderUpdate, {
 			passive: true,
 		} );
@@ -316,51 +238,32 @@
 		const isResponsiveMenuOpen = () =>
 			responsiveContainer.classList.contains( 'is-menu-open' );
 		const resetMobileMenu = () => {
-			header
-				.querySelectorAll( '.header-search[open]' )
-				.forEach( ( search ) => {
-					search.open = false;
-				} );
+			for ( const search of header.querySelectorAll( '.header-search[open]' ) ) {
+				search.open = false;
+			}
 
-			responsiveContainer
-				.querySelectorAll(
-					'.oudgoud-submenu-toggle[aria-expanded="true"]'
-				)
-				.forEach( ( toggle ) => {
-					toggle.setAttribute( 'aria-expanded', 'false' );
-				} );
-		};
-		const resetMobileMenuWhenHidden = () => {
-			if ( mobileMenu.matches && ! isResponsiveMenuOpen() ) {
-				resetMobileMenu();
+			for ( const toggle of responsiveContainer.querySelectorAll( '.oudgoud-submenu-toggle[aria-expanded="true"]' ) ) {
+				toggle.setAttribute( 'aria-expanded', 'false' );
 			}
 		};
-		const resetMobileMenuWhenClosed = () => {
+
+		const menuStateObserver = new MutationObserver( () => {
 			if ( ! isResponsiveMenuOpen() ) {
 				resetMobileMenu();
 			}
-		};
-		const handleMediaChange = () => {
-			if ( ! mobileMenu.matches ) {
-				if ( isResponsiveMenuOpen() ) {
-					menuCloseButton?.click();
-				}
-
-				resetMobileMenu();
-			} else {
-				resetMobileMenuWhenHidden();
-			}
-		};
-
-		const menuStateObserver = new MutationObserver(
-			resetMobileMenuWhenClosed
-		);
-		menuStateObserver.observe( responsiveContainer, {
-			attributeFilter: [ 'class' ],
-			attributes: true,
 		} );
-		mobileMenu.addEventListener( 'change', handleMediaChange );
-		resetMobileMenuWhenHidden();
+		menuStateObserver.observe( responsiveContainer, { attributeFilter: [ 'class' ] } );
+
+		mobileMenu.addEventListener( 'change', () => {
+			if ( ! mobileMenu.matches && isResponsiveMenuOpen() ) {
+				menuCloseButton?.click();
+			}
+			resetMobileMenu();
+		} );
+
+		if ( mobileMenu.matches && ! isResponsiveMenuOpen() ) {
+			resetMobileMenu();
+		}
 	}
 
 	/**

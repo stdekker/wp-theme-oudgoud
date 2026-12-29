@@ -20,8 +20,7 @@ function haven_enqueue_form_links() {
 	}
 
 	if ( $links ) {
-		$asset = haven_get_theme_asset( 'js/form-links.js' );
-		wp_enqueue_script( 'oudgoud-form-links', $asset['uri'], array( 'wp-data', 'wp-block-editor' ), $asset['version'], true );
+		haven_enqueue_script( 'form-links', array( 'wp-data', 'wp-block-editor' ) );
 		wp_localize_script( 'oudgoud-form-links', 'oudgoudFormLinks', $links );
 	}
 }
@@ -79,19 +78,15 @@ function haven_render_form_dialog( $id, $form ) {
 
 /** Share form assets between shortcodes and dialogs rendered in the footer. */
 function haven_enqueue_form_assets() {
-	$style  = haven_get_theme_asset( 'css/contact-form.css' );
-	$script = haven_get_theme_asset( 'js/form-steps.js' );
-	wp_enqueue_style( 'oudgoud-contact-form', $style['uri'], array(), $style['version'] );
-	wp_enqueue_script( 'oudgoud-form-steps', $script['uri'], array( 'wp-i18n' ), $script['version'], true );
+	haven_enqueue_style( 'contact-form' );
+	haven_enqueue_script( 'form-steps', array( 'wp-i18n' ) );
 }
 add_action( 'wpcf7_shortcode_callback', 'haven_enqueue_form_assets' );
 
 function haven_enqueue_form_dialogs() {
 	haven_enqueue_form_assets();
-	$style  = haven_get_theme_asset( 'css/form-dialog.css' );
-	$script = haven_get_theme_asset( 'js/form-dialog.js' );
-	wp_enqueue_style( 'oudgoud-form-dialog', $style['uri'], array(), $style['version'] );
-	wp_enqueue_script( 'oudgoud-form-dialog', $script['uri'], array(), $script['version'], true );
+	haven_enqueue_style( 'form-dialog' );
+	haven_enqueue_script( 'form-dialog' );
 	if ( ! wp_script_is( 'contact-form-7' ) ) {
 		wpcf7_enqueue_scripts();
 	}
