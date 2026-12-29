@@ -1,7 +1,7 @@
 /**
- * Seed landing-page content and synchronize its editor-only canvas state.
+ * Seed landing-page content and keep the editor in sync with the page template.
  */
-( function ( blocks, data, domReady ) {
+( function ( blocks, data, domReady, hooks ) {
 	'use strict';
 
 	const LANDING_TEMPLATE = 'landing-page';
@@ -138,12 +138,30 @@
 	}
 
 	/**
-	 * Mark the editor canvas when the landing-page template is active.
+	 * Match the front-end template classes and text widths, including template changes.
 	 */
-	function initializeLandingEditorClass() {
+	function initializePageTemplate() {
 		let editorCanvas;
 		let lastCanvasBody;
-		let lastIsLandingPage;
+		let lastTemplate = null;
+
+		hooks.addFilter( 'blocks.registerBlockType', 'oudgoud/page-text-width', ( settings ) => {
+			const align = settings.supports?.align;
+			if ( lastTemplate !== '' || settings.category !== 'text' || ! Array.isArray( align ) || ! align.includes( 'full' ) ) {
+				return settings;
+			}
+
+			const allowed = align.filter( ( value ) => value !== 'full' );
+			return {
+				...settings,
+				supports: { ...settings.supports, align: allowed.length ? allowed : false },
+			};
+		} );
+
+		function setTemplateClasses( body ) {
+			body.classList.toggle( LANDING_EDITOR_CLASS, lastTemplate === LANDING_TEMPLATE );
+			body.classList.toggle( 'page-template-default', lastTemplate === '' );
+		}
 
 		function connectEditorCanvas() {
 			const nextEditorCanvas = document.querySelector(
@@ -172,57 +190,54 @@
 			return true;
 		}
 
-		function syncLandingEditorClass( force = false ) {
+		function syncPageTemplate( force = false ) {
 			if ( ! editorCanvas?.isConnected ) {
 				connectEditorCanvas();
 			}
 
 			const editor = data.select( 'core/editor' );
-			const isLandingPage = Boolean(
-				editor &&
-				editor.getCurrentPostType() === 'page' &&
-				editor.getEditedPostAttribute( 'template' ) === LANDING_TEMPLATE
-			);
+			if ( editor?.getCurrentPostType() !== 'page' ) {
+				return;
+			}
 
-			if ( force || isLandingPage !== lastIsLandingPage ) {
-				document.body.classList.toggle(
-					LANDING_EDITOR_CLASS,
-					isLandingPage
-				);
+			const template = editor.getEditedPostAttribute( 'template' ) || '';
+			const changed = template !== lastTemplate;
+			const widthsChanged = ( template === '' ) !== ( lastTemplate === '' );
+			lastTemplate = template;
+
+			if ( force || changed ) {
+				setTemplateClasses( document.body );
 			}
 
 			const canvasBody = editorCanvas?.contentDocument?.body;
 
 			if (
 				canvasBody &&
-				( force ||
-					isLandingPage !== lastIsLandingPage ||
-					canvasBody !== lastCanvasBody )
+				( force || changed || canvasBody !== lastCanvasBody )
 			) {
-				canvasBody.classList.toggle(
-					LANDING_EDITOR_CLASS,
-					isLandingPage
-				);
+				setTemplateClasses( canvasBody );
 			}
 
 			lastCanvasBody = canvasBody;
-			lastIsLandingPage = isLandingPage;
+			if ( widthsChanged ) {
+				data.dispatch( 'core/blocks' ).reapplyBlockTypeFilters();
+			}
 		}
 
 		function handleEditorCanvasLoad() {
 			lastCanvasBody = undefined;
-			syncLandingEditorClass( true );
+			syncPageTemplate( true );
 		}
 
-		data.subscribe( syncLandingEditorClass );
+		data.subscribe( syncPageTemplate );
 
 		if ( connectEditorCanvas() ) {
-			syncLandingEditorClass( true );
+			syncPageTemplate( true );
 		} else {
 			const observer = new MutationObserver( () => {
 				if ( connectEditorCanvas() ) {
 					observer.disconnect();
-					syncLandingEditorClass( true );
+					syncPageTemplate( true );
 				}
 			} );
 
@@ -235,6 +250,6 @@
 
 	domReady( () => {
 		seedLandingIntroduction();
-		initializeLandingEditorClass();
+		initializePageTemplate();
 	} );
-} )( window.wp.blocks, window.wp.data, window.wp.domReady );
+} )( window.wp.blocks, window.wp.data, window.wp.domReady, window.wp.hooks );

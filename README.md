@@ -73,7 +73,9 @@ Without JavaScript, the embedded form displays all sections together.
 
 Choose **None** for the standard text column (1100px maximum). For an image
 that extends up to 64px on either side, choose **Wide width** (1228px maximum).
-Text blocks omit this option. **Full width** reaches the edges of the canvas.
+Text blocks omit this option. On the default page template, text blocks also
+omit **Full width**. Existing wide and full-width text stays in the standard
+column on these pages. Images can still reach the edges with **Full width**.
 On smaller screens, normal and wide blocks keep 16px on either side.
 Left- and right-aligned images allow text to wrap. A callout starts below them.
 

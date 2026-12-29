@@ -38,7 +38,7 @@ function haven_setup() {
 add_action( 'after_setup_theme', 'haven_setup' );
 
 /**
- * Keep text in the reading column unless the author chooses full width.
+ * Remove wide text everywhere. The page editor also removes full width on the default template.
  */
 function haven_text_block_alignments( $args ) {
 	if ( 'text' !== ( $args['category'] ?? '' ) || empty( $args['supports']['align'] ) ) {
@@ -417,7 +417,7 @@ function haven_enqueue_block_editor_assets() {
 	wp_enqueue_script(
 		'oudgoud-landing-page-editor',
 		$landing_page['uri'],
-		array( 'wp-blocks', 'wp-data', 'wp-dom-ready' ),
+		array( 'wp-blocks', 'wp-data', 'wp-dom-ready', 'wp-hooks' ),
 		$landing_page['version'],
 		true
 	);

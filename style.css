@@ -259,6 +259,15 @@ header.wp-block-template-part.is-scroll-hidden {
 	margin-inline: -1rem;
 }
 
+/* Saved text blocks can still carry alignments no longer offered in the editor. */
+.page-template-default .wp-block-post-content :is(.alignwide, .alignfull):is(
+	p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, pre, details, .wp-block-pullquote, .wp-block-table
+) {
+	width: auto;
+	max-width: var(--wp--style--global--content-size);
+	margin-inline: auto;
+}
+
 .entry-content > .wp-block-image.is-style-rounded.alignfull,
 .is-root-container.is-layout-constrained > .wp-block-image.is-style-rounded.alignfull {
 	padding-inline: var(--wp--preset--spacing--30);
